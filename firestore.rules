@@ -1,0 +1,34 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function role() { return signedIn() ? profile().role : ""; }
+    function isAdmin() { return signedIn() && role() == "admin"; }
+    function isStaff() { return signedIn() && (role() == "admin" || role() == "staff"); }
+    function ownRetailer(rid) { return signedIn() && role() == "retailer" && profile().retailerId == rid; }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+    match /retailers/{rid} {
+      allow read: if isStaff() || ownRetailer(rid);
+      allow create, update, delete: if isStaff();
+    }
+    match /products/{pid} {
+      allow read: if signedIn();
+      allow create, update, delete: if isStaff();
+    }
+    match /orders/{oid} {
+      allow read: if isStaff() || ownRetailer(resource.data.retailerId);
+      allow create: if isStaff() || (signedIn() && role() == "retailer" && request.resource.data.retailerId == profile().retailerId);
+      allow update, delete: if isStaff();
+    }
+    match /payments/{payid} {
+      allow read: if isStaff() || ownRetailer(resource.data.retailerId);
+      allow create: if isStaff();
+      allow update, delete: if isAdmin();
+    }
+  }
+}
