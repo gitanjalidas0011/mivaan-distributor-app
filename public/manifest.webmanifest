@@ -1,0 +1,17 @@
+{
+  "name": "MIVAAN Distributor Management",
+  "short_name": "MIVAAN",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f7f4",
+  "theme_color": "#123b2a",
+  "description": "MIVAAN Fill & Fuel Suppliers distributor management app",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

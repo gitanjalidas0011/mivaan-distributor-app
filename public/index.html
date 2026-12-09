@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b2a">
+  <meta name="description" content="MIVAAN Fill & Fuel Suppliers distributor management app">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <title>MIVAAN Distributor</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="loading" class="loading">Loading MIVAAN Distributor…</div>
+  <section id="auth" class="auth hidden">
+    <div class="brand-mark">M</div>
+    <p class="eyebrow">FILL & FUEL SUPPLIERS (OPC) PRIVATE LIMITED</p>
+    <h1>MIVAAN Distributor</h1>
+    <p class="muted">Retailer orders · Stock · Sales · Collections</p>
+    <form id="login-form" class="panel">
+      <label>Email address<input id="email" type="email" autocomplete="username" required></label>
+      <label>Password<input id="password" type="password" autocomplete="current-password" required minlength="6"></label>
+      <button class="primary" type="submit">Sign in</button>
+      <p id="auth-message" class="message"></p>
+    </form>
+    <p class="tiny">Access is provided by your MIVAAN administrator.</p>
+  </section>
+
+  <div id="app" class="shell hidden">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark small">M</span><div><b>MIVAAN</b><small>Distributor ERP</small></div></div>
+      <nav id="nav">
+        <button data-view="dashboard" class="nav-btn active">▦ <span>Dashboard</span></button>
+        <button data-view="orders" class="nav-btn">▤ <span>Orders</span></button>
+        <button data-view="products" class="nav-btn">▣ <span>Products & Stock</span></button>
+        <button data-view="retailers" class="nav-btn">♙ <span>Retailers</span></button>
+        <button data-view="payments" class="nav-btn">₹ <span>Payments</span></button>
+        <button data-view="users" class="nav-btn admin-only">♧ <span>User access</span></button>
+      </nav>
+      <div class="side-bottom"><small id="user-label"></small><button id="logout" class="ghost">Sign out ↗</button></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar"><div><p class="eyebrow">MIVAAN FILL & FUEL SUPPLIERS</p><h2 id="page-title">Dashboard</h2></div><div class="user-pill" id="role-pill">USER</div></header>
+      <div id="notice" class="notice hidden"></div>
+
+      <section id="view-dashboard" class="view">
+        <div class="welcome"><div><p class="eyebrow">BUSINESS OVERVIEW</p><h1>Good business starts with clear numbers.</h1><p>Manage your distribution activity across Hajo, Sualkuchi, Dadara and nearby villages.</p></div><div class="welcome-icon">↗</div></div>
+        <div class="stats">
+          <article class="stat"><span>Total orders</span><strong id="stat-orders">0</strong><small>Orders recorded</small></article>
+          <article class="stat"><span>Order value</span><strong id="stat-sales">₹0</strong><small>Current order total</small></article>
+          <article class="stat"><span>Retailers</span><strong id="stat-retailers">0</strong><small>Retailer accounts</small></article>
+          <article class="stat"><span>Products</span><strong id="stat-products">0</strong><small>Active catalogue</small></article>
+        </div>
+        <div class="panel"><div class="section-head"><div><h3>Recent orders</h3><p>Latest orders entered in the system</p></div><button class="outline" data-go="orders">View orders</button></div><div id="recent-orders" class="table-wrap"></div></div>
+      </section>
+
+      <section id="view-orders" class="view hidden">
+        <div class="section-head"><div><h3>Order management</h3><p>Create orders and update fulfilment status.</p></div><button id="new-order" class="primary">＋ New order</button></div>
+        <div id="orders-table" class="panel table-wrap"></div>
+        <div id="order-form-wrap" class="panel hidden">
+          <h3>Create order</h3>
+          <form id="order-form" class="form-grid">
+            <label>Retailer<select id="order-retailer" required></select></label>
+            <label>Product<select id="order-product" required></select></label>
+            <label>Quantity<input id="order-qty" type="number" min="1" step="1" value="1" required></label>
+            <label>Unit selling price (₹)<input id="order-price" type="number" min="0" step="0.01" required></label>
+            <label class="wide">Notes<input id="order-notes" placeholder="Optional delivery note"></label>
+            <div class="wide actions"><button class="primary" type="submit">Save order</button><button type="button" id="cancel-order" class="outline">Cancel</button></div>
+          </form>
+        </div>
+      </section>
+
+      <section id="view-products" class="view hidden">
+        <div class="section-head"><div><h3>Products & stock</h3><p>Maintain SKU, MRP, purchase price and available quantity.</p></div><button id="new-product" class="primary staff-only">＋ Add product</button></div>
+        <div id="product-form-wrap" class="panel hidden"><h3>Add product</h3><form id="product-form" class="form-grid">
+          <label>Product name<input id="p-name" required></label><label>Brand<input id="p-brand" placeholder="Unibic / Pidilite / Other"></label>
+          <label>SKU / pack size<input id="p-sku"></label><label>MRP (₹)<input id="p-mrp" type="number" min="0" step="0.01" required></label>
+          <label>Purchase price (₹)<input id="p-cost" type="number" min="0" step="0.01" required></label><label>Opening stock<input id="p-stock" type="number" min="0" step="1" value="0" required></label>
+          <div class="wide actions"><button class="primary">Save product</button><button type="button" id="cancel-product" class="outline">Cancel</button></div>
+        </form></div>
+        <div id="products-table" class="panel table-wrap"></div>
+      </section>
+
+      <section id="view-retailers" class="view hidden">
+        <div class="section-head"><div><h3>Retailer directory</h3><p>Manage kirana shops, contacts and delivery areas.</p></div><button id="new-retailer" class="primary staff-only">＋ Add retailer</button></div>
+        <div id="retailer-form-wrap" class="panel hidden"><h3>Add retailer</h3><form id="retailer-form" class="form-grid">
+          <label>Shop / retailer name<input id="r-name" required></label><label>Contact person<input id="r-contact"></label>
+          <label>Mobile number<input id="r-mobile" type="tel"></label><label>Area / village<input id="r-area" required></label>
+          <label class="wide">Address<input id="r-address"></label>
+          <div class="wide actions"><button class="primary">Save retailer</button><button type="button" id="cancel-retailer" class="outline">Cancel</button></div>
+        </form></div>
+        <div id="retailers-table" class="panel table-wrap"></div>
+      </section>
+
+      <section id="view-payments" class="view hidden">
+        <div class="section-head"><div><h3>Payment collections</h3><p>Record money received against retailer accounts.</p></div><button id="new-payment" class="primary staff-only">＋ Record payment</button></div>
+        <div id="payment-form-wrap" class="panel hidden"><h3>Record payment</h3><form id="payment-form" class="form-grid">
+          <label>Retailer<select id="pay-retailer" required></select></label><label>Amount received (₹)<input id="pay-amount" type="number" min="0.01" step="0.01" required></label>
+          <label>Payment mode<select id="pay-mode"><option>UPI</option><option>Cash</option><option>Bank transfer</option><option>Cheque</option></select></label><label>Reference / note<input id="pay-note"></label>
+          <div class="wide actions"><button class="primary">Save payment</button><button type="button" id="cancel-payment" class="outline">Cancel</button></div>
+        </form></div>
+        <div id="payments-table" class="panel table-wrap"></div>
+      </section>
+
+      <section id="view-users" class="view hidden">
+        <div class="panel"><h3>User access setup</h3><p>For security, create each user in Firebase Authentication first, then add their profile in the Firestore <code>users</code> collection. The profile document ID must be the user's Firebase UID.</p>
+          <div class="role-guide"><div><b>admin</b><span>Full access</span></div><div><b>staff</b><span>Manage retailers, products, orders and payments</span></div><div><b>retailer</b><span>Place orders and view their own records</span></div></div>
+          <p class="message">Retailer profile must include <code>retailerId</code> matching the retailer document ID. Do not share admin credentials.</p>
+        </div>
+      </section>
+      <footer>© MIVAAN FILL & FUEL SUPPLIERS · Internal business system</footer>
+    </main>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
